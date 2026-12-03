@@ -6,9 +6,22 @@
    기법   : 다중 조인(clean_tx ↔ rfm), 셀프 조인, GROUP BY,
             ROW_NUMBER() OVER (PARTITION BY ...) 로 등급별 Top 3
    학습   : SQLD 10~11강(표준 조인) · 18강(윈도우 함수) · 19강(Top N) · 20강(셀프 조인)
-   선행   : 01_cleaning.sql, 03_rfm.sql (rfm 뷰), 04_basket.sql
+   선행   : 01_cleaning.sql (clean_tx 뷰), 03_rfm.sql (rfm 뷰)
+   주의   : 등급마다 주문 수가 크게 달라(VIP 약 2,300건 vs 신규·유망 약 170건)
+            조합 건수를 등급끼리 직접 비교하지 않는다. 주문이 적은 등급은 참고용.
    ===================================================================== */
 
+-- (1) 등급별 고객 수·주문 수 (조합 건수를 해석할 때의 기준)
+SELECT r.segment,
+       COUNT(DISTINCT r.customer_id) AS customers,
+       COUNT(DISTINCT c.invoice_no)  AS orders
+FROM clean_tx c
+JOIN rfm r ON r.customer_id = c.customer_id
+WHERE c.stock_code GLOB '[0-9]*'
+GROUP BY r.segment
+ORDER BY orders DESC;
+
+-- (2) 등급별로 가장 많이 함께 산 상품 조합 Top 3
 WITH
 seg_items AS (
     SELECT DISTINCT c.invoice_no, c.stock_code, r.segment

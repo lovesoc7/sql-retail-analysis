@@ -419,7 +419,7 @@ def main():
     seg["item_a"] = seg["item_a"].str.title(); seg["item_b"] = seg["item_b"].str.title()
     card("card_05_segment_basket", "STEP 5", "등급별 장바구니", "다중 조인 · 셀프 조인 · ROW_NUMBER() OVER(PARTITION BY)",
          EXCERPTS["05_segment_basket"], seg[["segment", "item_a", "item_b", "pair_orders"]],
-         "VIP는 대용량 쇼핑백을, 신규·유망 고객은 크리스마스 장식을 함께 산다.")
+         "VIP·충성 고객은 점보백 조합, 신규·유망 고객은 크리스마스 장식 조합이 1위 (신규·유망은 주문 172건이라 참고용).")
     print(f"saved {len(list(OUT.glob('*.png')))} images to {OUT.relative_to(ROOT)}")
 
 

@@ -126,3 +126,29 @@ def test_card_excerpts_match_sql():
             if line.strip() in ("", "…") or line.strip().startswith("--"):
                 continue
             assert " ".join(line.split()) in sql_lines, f"{name}: {line!r}"
+
+
+def test_basket_scale_reports_rules_and_distinct_items(con):
+    from run_all import run_sql
+    scale = run_sql(ROOT / "sql" / "04_basket.sql")[0]
+    n_rules = con.execute("SELECT COUNT(*) FROM basket_rules").fetchone()[0]
+    assert scale.loc[0, "rules"] == n_rules
+    orders, items = con.execute("SELECT COUNT(DISTINCT invoice_no), COUNT(*) FROM (SELECT DISTINCT "
+                                "invoice_no, stock_code FROM clean_tx WHERE stock_code GLOB '[0-9]*')").fetchone()
+    assert abs(scale.loc[0, "avg_items_per_order"] - round(items / orders, 1)) < 1e-9
+
+
+def test_segment_order_counts(con):
+    from run_all import run_sql
+    counts = run_sql(ROOT / "sql" / "05_segment_basket.sql")[0]
+    assert set(counts.columns) >= {"segment", "customers", "orders"}
+    assert counts["orders"].sum() == con.execute("SELECT COUNT(DISTINCT invoice_no) FROM clean_tx "
+                                                 "WHERE stock_code GLOB '[0-9]*'").fetchone()[0]
+
+
+def test_readme_numbers_match_results():
+    import pandas as pd
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    scale = pd.read_csv(ROOT / "results" / "04_basket_1.csv")
+    assert f"규칙 {int(scale.loc[0, 'rules'])}개" in readme
+    assert "81~98%" not in readme and "상반기의 약 2배" not in readme

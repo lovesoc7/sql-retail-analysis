@@ -2,11 +2,11 @@
    04. 장바구니 분석 (Market Basket Analysis / 연관 규칙)
    ---------------------------------------------------------------------
    목적   : "A를 산 주문은 B도 함께 산다" 규칙을 찾는다.
-   지표   : 지지도(support)   = A·B를 함께 산 주문 수 / 전체 주문 수
+   지표   : 지지도(support)   = A·B를 함께 산 주문 수 / 전체 주문 수(상품 1개 이상)
             신뢰도(confidence) = A·B를 함께 산 주문 수 / A를 산 주문 수
             향상도(lift)       = 신뢰도 / (B를 산 주문 수 / 전체 주문 수)
                                  → 1보다 크면 '우연보다 자주' 함께 팔림
-   기준   : 지지도 ≥ 1%, 신뢰도 ≥ 50%, 향상도 높은 순
+   기준   : 지지도 ≥ 1%, 신뢰도 ≥ 50% (결과: 향상도 Top 5, 지지도 Top 10)
    기법   : WITH(CTE), DISTINCT, 셀프 조인, 스칼라 서브쿼리, ROW_NUMBER, UNION ALL, Top N
    학습   : SQLD 9~11강(조인) · 15강(스칼라 서브쿼리) · 16강(집합 연산자)
             · 18강(윈도우 함수) · 19강(Top N) · 20강(셀프 조인)
@@ -71,11 +71,14 @@ JOIN names nb       ON nb.stock_code = d.code_b
 WHERE 1.0 * d.pair_orders / t.n          >= 0.01
   AND 1.0 * d.pair_orders / ia.n_orders  >= 0.5;
 
--- (1) 분석 대상 규모
-SELECT COUNT(DISTINCT invoice_no) AS orders, COUNT(DISTINCT stock_code) AS products,
-       ROUND(1.0 * COUNT(*) / COUNT(DISTINCT invoice_no), 1) AS avg_items_per_order
-FROM clean_tx
-WHERE stock_code GLOB '[0-9]*';
+-- (1) 분석 대상 규모와 규칙 수
+SELECT COUNT(DISTINCT invoice_no)                             AS orders,
+       COUNT(DISTINCT stock_code)                             AS products,
+       ROUND(1.0 * COUNT(*) / COUNT(DISTINCT invoice_no), 1)  AS avg_items_per_order,
+       (SELECT COUNT(*) FROM basket_rules)                    AS rules
+FROM (SELECT DISTINCT invoice_no, stock_code
+      FROM clean_tx
+      WHERE stock_code GLOB '[0-9]*');
 
 -- (2) 연관이 가장 강한 규칙 Top 5 (향상도순)
 --     → 같은 시리즈(허브 마커 세트 등)가 거의 항상 함께 팔린다
