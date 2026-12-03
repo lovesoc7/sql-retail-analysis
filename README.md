@@ -205,9 +205,10 @@ sql-retail-analysis/
 
 ## 8. 팀
 
-| 이름 | 역할 | GitHub |
+| 이름 | 소속 | 역할 |
 |---|---|---|
-| 맹재형 | 데이터 준비 · SQL 분석 · 문서화 | |
-| | | |
+| 맹재형 (팀장) | 지능기전공학부 | 전체 일정 관리 · 학습 일정 작성 · 미니프로젝트 총괄 ([@lovesoc7](https://github.com/lovesoc7)) |
+| 김승한 | 국방AI로봇융합공학과 | 보고서 작성 · 학습 자료 정리 · 팀 내부 소통 관리 |
+| 이태윤 | 공과계열 | 발표 자료 제작 · 발표 자료 정리 · 프로젝트 문서화 |
 
 <sub>그래프와 이미지는 SQL 실행 결과(CSV)를 Python(matplotlib)으로 시각화한 것입니다. 데이터: Chen, D. (2015). Online Retail. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33 (CC BY 4.0)</sub>
