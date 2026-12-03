@@ -138,7 +138,7 @@
 
 ### 방법 A — 설치 없이 브라우저에서 (SQLite Online)
 1. [`data/retail_uk_1000.db`](data/retail_uk_1000.db) 를 내려받는다.
-2. [sqliteonline.com](https://sqliteonline.com) 에 접속해 **File → Open DB** 로 파일을 연다.
+2. [sqliteonline.com](https://sqliteonline.com) 에 접속해 왼쪽 메뉴 **SQLite** 아래의 📂(Open DB) 아이콘으로 파일을 연다. (SQLite 3.54 — 윈도우 함수 지원 확인)
 3. `sql/01_cleaning.sql` → `05_segment_basket.sql` 순서로 내용을 붙여넣고 실행한다.
    (01이 `clean_tx`, 03이 `rfm`, 04가 `basket_rules` 뷰를 만들기 때문에 순서대로 실행)
 
