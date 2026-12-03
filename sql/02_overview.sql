@@ -13,7 +13,8 @@ SELECT
     ROUND(SUM(amount), 2)                 AS revenue,
     COUNT(DISTINCT invoice_no)            AS orders,
     COUNT(DISTINCT customer_id)           AS customers,
-    ROUND(SUM(amount) / COUNT(DISTINCT invoice_no), 2) AS avg_order_value
+    ROUND(SUM(amount)
+          / COUNT(DISTINCT invoice_no), 2)  AS avg_order_value
 FROM clean_tx
 GROUP BY SUBSTR(invoice_date, 1, 7)
 ORDER BY month;

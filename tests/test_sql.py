@@ -102,3 +102,27 @@ def test_segment_basket(con):
     seg = run_sql(ROOT / "sql" / "05_segment_basket.sql")[-1]
     assert {"segment", "item_a", "item_b", "pair_orders"} <= set(seg.columns)
     assert (seg["segment"] == "VIP").sum() >= 1
+
+
+FIGURES = ["flow", "schema", "monthly_sales", "rfm_segments", "basket_top_rules",
+           "card_01_cleaning", "card_02_overview", "card_03_rfm", "card_04_basket",
+           "card_05_segment_basket"]
+
+
+def test_figures():
+    from PIL import Image
+    for name in FIGURES:
+        p = ROOT / "results" / "figures" / f"{name}.png"
+        assert p.exists(), name
+        assert Image.open(p).size == (1920, 1080), name
+
+
+def test_card_excerpts_match_sql():
+    from make_figures import EXCERPTS
+    for name, code in EXCERPTS.items():
+        sql_lines = {" ".join(l.split()) for l in
+                     (ROOT / "sql" / f"{name}.sql").read_text(encoding="utf-8").splitlines()}
+        for line in code.strip("\n").splitlines():
+            if line.strip() in ("", "…") or line.strip().startswith("--"):
+                continue
+            assert " ".join(line.split()) in sql_lines, f"{name}: {line!r}"

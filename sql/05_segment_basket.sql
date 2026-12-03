@@ -35,8 +35,10 @@ seg_pairs AS (
 ),
 ranked AS (
     SELECT *,
-           ROW_NUMBER() OVER (PARTITION BY segment
-                              ORDER BY pair_orders DESC, code_a, code_b) AS rank_in_segment
+           ROW_NUMBER() OVER (
+               PARTITION BY segment
+               ORDER BY pair_orders DESC, code_a, code_b
+           ) AS rank_in_segment
     FROM seg_pairs
 )
 SELECT r.segment, r.rank_in_segment,

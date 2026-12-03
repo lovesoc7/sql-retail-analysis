@@ -37,7 +37,8 @@ item_orders AS (
 ),
 -- 같은 주문 안의 상품 쌍 (셀프 조인, A < B 로 중복 쌍 방지)
 pairs AS (
-    SELECT a.stock_code AS code_a, b.stock_code AS code_b, COUNT(*) AS pair_orders
+    SELECT a.stock_code AS code_a, b.stock_code AS code_b,
+           COUNT(*) AS pair_orders
     FROM order_items a
     JOIN order_items b
       ON a.invoice_no = b.invoice_no
@@ -59,7 +60,8 @@ SELECT
     d.pair_orders,
     ROUND(1.0 * d.pair_orders / t.n, 4)                     AS support,
     ROUND(1.0 * d.pair_orders / ia.n_orders, 4)             AS confidence,
-    ROUND((1.0 * d.pair_orders / ia.n_orders) / (1.0 * ib.n_orders / t.n), 2) AS lift
+    ROUND((1.0 * d.pair_orders / ia.n_orders)
+          / (1.0 * ib.n_orders / t.n), 2)                   AS lift
 FROM directed d
 CROSS JOIN total t
 JOIN item_orders ia ON ia.stock_code = d.code_a

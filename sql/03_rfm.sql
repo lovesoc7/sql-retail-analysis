@@ -34,7 +34,8 @@ WITH base AS (
 ),
 tiles AS (
     SELECT *,
-        NTILE(5) OVER (ORDER BY recency DESC)  AS r_tile,   -- 최근일수록 큰 값
+        -- R은 최근일수록(경과일이 작을수록) 큰 값이 되도록 DESC 정렬
+        NTILE(5) OVER (ORDER BY recency DESC)  AS r_tile,
         NTILE(5) OVER (ORDER BY frequency)     AS f_tile,
         NTILE(5) OVER (ORDER BY monetary)      AS m_tile
     FROM base
@@ -71,7 +72,8 @@ SELECT
     ROUND(AVG(frequency), 1)                                     AS avg_frequency,
     ROUND(AVG(monetary), 0)                                      AS avg_monetary,
     ROUND(SUM(monetary), 0)                                      AS revenue,
-    ROUND(100.0 * SUM(monetary) / (SELECT SUM(monetary) FROM rfm), 1) AS revenue_share_pct
+    ROUND(100.0 * SUM(monetary)
+          / (SELECT SUM(monetary) FROM rfm), 1)                 AS revenue_share_pct
 FROM rfm
 GROUP BY segment
 ORDER BY revenue DESC;
