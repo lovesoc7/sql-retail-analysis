@@ -45,3 +45,27 @@ def test_overview(con):
     assert len(monthly) == 13
     total = con.execute("SELECT SUM(amount) FROM clean_tx").fetchone()[0]
     assert abs(monthly["revenue"].sum() - total) < 1.0
+
+
+SEGMENTS = {"VIP", "충성 고객", "신규·유망", "이탈 위험", "휴면"}
+
+
+def test_rfm_complete(con):
+    n_cust = con.execute("SELECT COUNT(DISTINCT customer_id) FROM clean_tx").fetchone()[0]
+    assert con.execute("SELECT COUNT(*) FROM rfm").fetchone()[0] == n_cust
+    assert con.execute("SELECT COUNT(*) FROM rfm WHERE segment IS NULL").fetchone()[0] == 0
+    segs = {r[0] for r in con.execute("SELECT DISTINCT segment FROM rfm")}
+    assert segs <= SEGMENTS and len(segs) == 5
+    for col in ("r_score", "f_score", "m_score"):
+        lo, hi = con.execute(f"SELECT MIN({col}), MAX({col}) FROM rfm").fetchone()
+        assert (lo, hi) == (1, 5)
+    # customers with identical frequency must get identical f_score (no tie splitting)
+    assert con.execute("SELECT COUNT(*) FROM (SELECT frequency FROM rfm GROUP BY frequency "
+                       "HAVING COUNT(DISTINCT f_score) > 1)").fetchone()[0] == 0
+
+
+def test_segment_summary(con):
+    from run_all import run_sql
+    summary = run_sql(ROOT / "sql" / "03_rfm.sql")[-1]
+    assert set(summary["segment"]) == SEGMENTS
+    assert abs(summary["revenue_share_pct"].sum() - 100) <= 0.3  # 1-decimal rounding
