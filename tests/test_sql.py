@@ -69,3 +69,36 @@ def test_segment_summary(con):
     summary = run_sql(ROOT / "sql" / "03_rfm.sql")[-1]
     assert set(summary["segment"]) == SEGMENTS
     assert abs(summary["revenue_share_pct"].sum() - 100) <= 0.3  # 1-decimal rounding
+
+
+def test_basket_rules(con):
+    import pandas as pd
+    from run_all import run_sql
+    rules = run_sql(ROOT / "sql" / "04_basket.sql")[-1]
+    assert len(rules) >= 10
+    assert (rules["support"] >= 0.01).all() and (rules["confidence"] >= 0.5).all()
+    assert rules["pair_orders"].is_monotonic_decreasing
+    strongest = run_sql(ROOT / "sql" / "04_basket.sql")[1]
+    assert strongest["lift"].is_monotonic_decreasing and len(strongest) == 5
+    # independent recomputation in pandas
+    tx = pd.read_sql("SELECT DISTINCT invoice_no, stock_code FROM clean_tx WHERE stock_code GLOB '[0-9]*'", con)
+    n = tx["invoice_no"].nunique()
+    item = tx.groupby("stock_code").size()
+    sets = tx.groupby("invoice_no")["stock_code"].apply(set)
+    for r in rules.head(5).itertuples():
+        both = sum(1 for s in sets if r.code_a in s and r.code_b in s)
+        assert both == r.pair_orders
+        conf = both / item[r.code_a]
+        lift = conf / (item[r.code_b] / n)
+        assert abs(r.support - both / n) <= 5e-5  # ROUND(,4)
+        assert abs(r.confidence - conf) <= 5e-5
+        assert abs(r.lift - lift) <= 5e-3  # ROUND(,2)
+    # one name per product
+    assert not rules.duplicated(["code_a", "code_b"]).any()
+
+
+def test_segment_basket(con):
+    from run_all import run_sql
+    seg = run_sql(ROOT / "sql" / "05_segment_basket.sql")[-1]
+    assert {"segment", "item_a", "item_b", "pair_orders"} <= set(seg.columns)
+    assert (seg["segment"] == "VIP").sum() >= 1
